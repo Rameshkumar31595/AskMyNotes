@@ -36,11 +36,35 @@ Python, sentence-transformers, cosine similarity, Gemini API (plain HTTP, no ext
 - Put your own notes in `notes.txt`, one `# Topic` heading per topic.
 - The API key is read from an environment variable and is never stored in the code.
 
-## PDF and PowerPoint files
+## Use your own PDF or PowerPoint
 
-Run with your own file in the terminal:
+1. Put your file in the AskMyNotes folder. Supported: `.txt` (notes format), `.pdf`, `.pptx`.
+2. Install once:
 
-    py search_notes.py mynotes.pdf
-    py search_notes.py slides.pptx
+        pip install pypdf python-pptx
 
-Without a file name it uses notes.txt. PDF text is cut into chunks per page and PowerPoint text per slide. The answer shows which file and page or slide was used. Install once: `pip install pypdf python-pptx`. Only text is read, not images or scanned pages.
+3. Run with the file name (use quotes if the name has spaces):
+
+        py search_notes.py mynotes.pdf
+        py search_notes.py "my slides.pptx"
+
+4. Ask a question. The line "Sending notes" shows the source, for example `mynotes.pdf, page 4` or `slides.pptx, slide 2`.
+
+Without a file name it uses notes.txt.
+
+How it works: PDF text is read page by page and PowerPoint text slide by slide. The text is cut into chunks of about 600 characters. Each chunk remembers its file and page or slide. After that the normal flow runs: search by meaning, send the top 3 chunks to Gemini, answer only from them.
+
+Limits: only text is read. Scanned PDFs and image-only slides give a clear "No readable text found" message. A wrong file name or unsupported file type also gives a clear message.
+
+## Testing
+
+Tested by hand (no automated test suite yet):
+
+- Terminal: question with a typo ("wat is stak?") is fixed and answered; a bare topic name ("Queue") is explained; empty input is skipped; an unknown word gives "Not found in your notes".
+- Web page: opens at http://localhost:5000, answers with real Gemini, shows the notes used, shows "Not found in your notes", and shows a clear message when GEMINI_API_KEY is not set.
+- PDF: a multi-page PDF returns the right page as the source.
+- PowerPoint: a slide deck returns the right slide as the source.
+- Error cases: wrong file name, unsupported file type and a blank PDF each print a clear message instead of crashing.
+- Gemini answers are joined from all response parts, so answers are not cut short.
+
+Not tested yet: very large PDFs, scanned PDFs (not supported), Windows with Python 3.14.
