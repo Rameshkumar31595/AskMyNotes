@@ -18,7 +18,11 @@ SKIP = {"what", "is", "the", "a", "an", "how", "does", "are", "of", "to", "me",
 
 model = SentenceTransformer("all-MiniLM-L6-v2")
 path = sys.argv[1] if len(sys.argv) > 1 else "notes.txt"
-chunks = load_any(path)
+try:
+    chunks = load_any(path)
+except ValueError as error:
+    print(error)
+    sys.exit(1)
 
 chunk_vecs = model.encode([c["title"] + ". " + c["text"] for c in chunks])
 
@@ -76,7 +80,7 @@ def ask_gemini(question, note):
         with urllib.request.urlopen(req, timeout=20) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         candidate = data["candidates"][0]
-        text = candidate["content"]["parts"][0]["text"].strip()
+        text = "".join(p.get("text", "") for p in candidate["content"]["parts"]).strip()
         reason = candidate.get("finishReason", "")
         if reason and reason != "STOP":
             text += "\n[Gemini stopped early. Reason: " + reason + "]"
