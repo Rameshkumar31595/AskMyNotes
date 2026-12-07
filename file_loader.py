@@ -45,6 +45,27 @@ def load_pptx(path):
     return chunks
 
 
+def load_docx(path):
+    from docx import Document
+    name = os.path.basename(path)
+    chunks = []
+    title, buf = "Intro", []
+
+    def flush():
+        text = " ".join(" ".join(buf).split())
+        for piece in split_text(text):
+            chunks.append({"title": name + ", " + title, "text": piece})
+
+    for para in Document(path).paragraphs:
+        if para.style.name.lower().startswith("heading") and para.text.strip():
+            flush()
+            title, buf = para.text.strip(), []
+        else:
+            buf.append(para.text)
+    flush()
+    return chunks
+
+
 def load_any(path):
     if not os.path.isfile(path):
         raise ValueError("File not found: " + path + ". Check the name and the folder.")
@@ -53,10 +74,12 @@ def load_any(path):
         chunks = load_pdf(path)
     elif ext == ".pptx":
         chunks = load_pptx(path)
+    elif ext == ".docx":
+        chunks = load_docx(path)
     elif ext == ".txt":
         chunks = load_chunks(path)
     else:
-        raise ValueError("Unsupported file type " + ext + ". Use .txt, .pdf or .pptx.")
+        raise ValueError("Unsupported file type " + ext + ". Use .txt, .pdf, .pptx or .docx.")
     if not chunks:
         raise ValueError("No readable text found in " + os.path.basename(path)
                          + ". Scanned PDFs and image-only slides are not supported.")
