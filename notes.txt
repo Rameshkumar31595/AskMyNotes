@@ -1,0 +1,15 @@
+# Binary Search
+Binary search finds an item in a sorted list.
+It checks the middle element first.
+If the target is smaller, it searches the left half. Otherwise it searches the right half.
+Time complexity is O(log n).
+
+# Stack
+A stack follows Last In First Out (LIFO).
+Push adds an item on top. Pop removes the top item.
+Used in undo features and function calls.
+
+# Queue
+A queue follows First In First Out (FIFO).
+Enqueue adds an item at the back. Dequeue removes from the front.
+Used in task scheduling and printing.
