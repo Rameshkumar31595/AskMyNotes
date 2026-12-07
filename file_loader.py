@@ -46,9 +46,18 @@ def load_pptx(path):
 
 
 def load_any(path):
+    if not os.path.isfile(path):
+        raise ValueError("File not found: " + path + ". Check the name and the folder.")
     ext = os.path.splitext(path)[1].lower()
     if ext == ".pdf":
-        return load_pdf(path)
-    if ext == ".pptx":
-        return load_pptx(path)
-    return load_chunks(path)
+        chunks = load_pdf(path)
+    elif ext == ".pptx":
+        chunks = load_pptx(path)
+    elif ext == ".txt":
+        chunks = load_chunks(path)
+    else:
+        raise ValueError("Unsupported file type " + ext + ". Use .txt, .pdf or .pptx.")
+    if not chunks:
+        raise ValueError("No readable text found in " + os.path.basename(path)
+                         + ". Scanned PDFs and image-only slides are not supported.")
+    return chunks
