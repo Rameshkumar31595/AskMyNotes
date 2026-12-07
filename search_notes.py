@@ -40,7 +40,7 @@ def fix_typos(question):
     fixed = []
     for w in question.split():
         clean = re.sub(r"[^a-z0-9]", "", w.lower())
-        if clean and clean not in pool:
+        if len(clean) >= 4 and clean not in pool:
             m = difflib.get_close_matches(clean, pool, n=1, cutoff=0.7)
             fixed.append(m[0] if m else w)
         else:
