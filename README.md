@@ -55,16 +55,3 @@ Without a file name it uses notes.txt.
 How it works: PDF text is read page by page and PowerPoint text slide by slide. The text is cut into chunks of about 600 characters. Each chunk remembers its file and page or slide. After that the normal flow runs: search by meaning, send the top 3 chunks to Gemini, answer only from them.
 
 Limits: only text is read. Scanned PDFs and image-only slides give a clear "No readable text found" message. A wrong file name or unsupported file type also gives a clear message.
-
-## Testing
-
-Tested by hand (no automated test suite yet):
-
-- Terminal: question with a typo ("wat is stak?") is fixed and answered; a bare topic name ("Queue") is explained; empty input is skipped; an unknown word gives "Not found in your notes".
-- Web page: opens at http://localhost:5000, answers with real Gemini, shows the notes used, shows "Not found in your notes", and shows a clear message when GEMINI_API_KEY is not set.
-- PDF: a multi-page PDF returns the right page as the source.
-- PowerPoint: a slide deck returns the right slide as the source.
-- Error cases: wrong file name, unsupported file type and a blank PDF each print a clear message instead of crashing.
-- Gemini answers are joined from all response parts, so answers are not cut short.
-
-Not tested yet: very large PDFs, scanned PDFs (not supported), Windows with Python 3.14.
