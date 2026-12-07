@@ -35,3 +35,12 @@ Python, sentence-transformers, cosine similarity, Gemini API (plain HTTP, no ext
 ## Notes
 - Put your own notes in `notes.txt`, one `# Topic` heading per topic.
 - The API key is read from an environment variable and is never stored in the code.
+
+## PDF and PowerPoint files
+
+Run with your own file in the terminal:
+
+    py search_notes.py mynotes.pdf
+    py search_notes.py slides.pptx
+
+Without a file name it uses notes.txt. PDF text is cut into chunks per page and PowerPoint text per slide. The answer shows which file and page or slide was used. Install once: `pip install pypdf python-pptx`. Only text is read, not images or scanned pages.
