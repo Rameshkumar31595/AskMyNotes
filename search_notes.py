@@ -4,8 +4,9 @@ import urllib.request
 import urllib.error
 import re
 import difflib
+import sys
 from sentence_transformers import SentenceTransformer, util
-from chunker import load_chunks
+from file_loader import load_any
 
 THRESHOLD = 0.28
 BONUS = 0.2  # max extra score for matching words
@@ -16,7 +17,8 @@ SKIP = {"what", "is", "the", "a", "an", "how", "does", "are", "of", "to", "me",
         "about", "be", "by", "from", "as", "which", "who", "why", "when", "tell"}
 
 model = SentenceTransformer("all-MiniLM-L6-v2")
-chunks = load_chunks("notes.txt")
+path = sys.argv[1] if len(sys.argv) > 1 else "notes.txt"
+chunks = load_any(path)
 
 chunk_vecs = model.encode([c["title"] + ". " + c["text"] for c in chunks])
 
