@@ -23,6 +23,12 @@ Open a new terminal, then run:
 py search_notes.py
 ```
 
+## Web page (local only)
+```
+py web_app.py
+```
+Then open http://localhost:5000 in your browser. It runs only on your own computer (127.0.0.1) and uses the same search and Gemini steps as the terminal version. Stop it with Ctrl+C.
+
 ## Tech
 Python, sentence-transformers, cosine similarity, Gemini API (plain HTTP, no extra library).
 
