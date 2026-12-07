@@ -86,19 +86,24 @@ def ask_gemini(question, note):
     except (KeyError, IndexError):
         return "Error: Gemini sent an unexpected reply. Try again."
 
-while True:
-    question = input("\nAsk (or type quit): ")
-    if question.strip().lower() == "quit":
-        break
-    if not question.strip():
-        continue
-    question = fix_typos(question)
-    results = search(question, k=3)
-    good = [c for c, s in results if s >= THRESHOLD]
-    print("Sending notes:", [c["title"] for c in good])
-    if not good:
-        print("Not found in your notes")
-    else:
-        combined = "\n\n".join(c["title"] + ". " + c["text"] for c in good)
-        answer = ask_gemini(question, combined)
-        print(answer)
+def main():
+    while True:
+        question = input("\nAsk (or type quit): ")
+        if question.strip().lower() == "quit":
+            break
+        if not question.strip():
+            continue
+        question = fix_typos(question)
+        results = search(question, k=3)
+        good = [c for c, s in results if s >= THRESHOLD]
+        print("Sending notes:", [c["title"] for c in good])
+        if not good:
+            print("Not found in your notes")
+        else:
+            combined = "\n\n".join(c["title"] + ". " + c["text"] for c in good)
+            answer = ask_gemini(question, combined)
+            print(answer)
+
+
+if __name__ == "__main__":
+    main()
