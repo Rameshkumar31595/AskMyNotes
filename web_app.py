@@ -2,7 +2,8 @@ import html
 import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-from search_notes import fix_typos, search, ask_gemini, THRESHOLD
+import os
+from search_notes import fix_typos, search, ask_gemini, THRESHOLD, path as NOTES_PATH
 
 HOST = "127.0.0.1"  # this computer only, nobody else on the network can open it
 PORT = 5000
@@ -19,6 +20,7 @@ PAGE = """<!doctype html>
   .top { background: #0f172a; color: #fff; padding: 16px 24px; display: flex; align-items: baseline; gap: 14px; }
   .top h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: .2px; }
   .top .sub { color: #94a3b8; font-size: 14px; }
+  .top .sub b { color: #fff; font-weight: 600; }
   .wrap { max-width: 760px; margin: 0 auto; padding: 36px 20px 40px; }
   .intro { font-size: 26px; font-weight: 600; color: #0f172a; margin: 0 0 6px; }
   .hint { color: #64748b; margin: 0 0 22px; }
@@ -40,7 +42,7 @@ PAGE = """<!doctype html>
 </style>
 </head>
 <body>
-<div class="top"><h1>AskMyNotes</h1><span class="sub">Answers come only from your notes.txt</span></div>
+<div class="top"><h1>AskMyNotes</h1><span class="sub">Searching in: <b>__FILE__</b></span></div>
 <div class="wrap">
   <div class="intro">What do you want to look up?</div>
   <p class="hint">Type a question or a topic name from your notes.</p>
@@ -98,7 +100,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path in ("/", "/index.html"):
-            self._send(200, PAGE, "text/html; charset=utf-8")
+            self._send(200, PAGE.replace("__FILE__", html.escape(os.path.basename(NOTES_PATH))), "text/html; charset=utf-8")
         else:
             self._send(404, "Not found", "text/plain")
 
